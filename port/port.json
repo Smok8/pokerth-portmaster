@@ -1,0 +1,28 @@
+{
+  "attr": {
+    "arch": [
+      "aarch64"
+    ],
+    "desc": "PokerTH 2.1.12, free Texas Hold'em poker against up to 9 computer opponents, local network or online. QML/Qt 6.8 client bundled, Spanish seeded, keyboard operation mapped to gamepad, WestonPack. AGPL-3.0, full game included, no real money. v1.8: local bot game confirmed on RG40XX H; LAN/online untested on handheld.",
+    "genres": [
+      "card",
+      "multiplayer"
+    ],
+    "image": {},
+    "inst": "Ready to run. Local game against bots from the main menu. D-pad/left stick move focus, A confirm, B back, L1/R1 previous/next focus, X call/check, Y fold, R2 bet/raise, L2 all-in, Select settings, Select+Start exit. Requires WestonPack runtime (PortMaster downloads it).",
+    "porter": [
+      "Smok"
+    ],
+    "reqs": [],
+    "rtr": true,
+    "runtime": null,
+    "title": "PokerTH"
+  },
+  "items": [
+    "PokerTH.sh",
+    "pokerth"
+  ],
+  "items_opt": [],
+  "name": "pokerth.zip",
+  "version": 4
+}

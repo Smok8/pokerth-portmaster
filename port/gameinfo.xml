@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./PokerTH.sh</path>
+    <name>PokerTH</name>
+    <desc>Texas Hold'em libre contra bots, en espanol, sin dinero real. Partida local desde el menu principal. Cruceta mueve el foco, A confirma, B atras, X iguala, Y se retira, R2 sube, L2 all-in. Select+Start salir.</desc>
+    <releasedate>20261130T000000</releasedate>
+    <developer>PokerTH Development Team</developer>
+    <publisher>PokerTH Development Team</publisher>
+    <genre>Card</genre>
+    <image>./pokerth/cover.png</image>
+  </game>
+</gameList>

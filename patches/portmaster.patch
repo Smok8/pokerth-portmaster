@@ -1,0 +1,340 @@
+diff --git a/src/config/configfile.cpp b/src/config/configfile.cpp
+index 5146bd0..a950254 100644
+--- a/src/config/configfile.cpp
++++ b/src/config/configfile.cpp
+@@ -236,7 +236,7 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
+ #else
+ 	configList.push_back(ConfigInfo("AppDataDir", CONFIG_TYPE_STRING, myQtToolsInterface->getDataPathStdString(myArgv0)));
+ #endif
+-	configList.push_back(ConfigInfo("Language", CONFIG_TYPE_INT, myQtToolsInterface->getDefaultLanguage()));
++	configList.push_back(ConfigInfo("Language", CONFIG_TYPE_INT, "es_ES")); // PortMaster (Smok): Spanish seeded, changeable in settings
+ 	configList.push_back(ConfigInfo("ShowLeftToolBox", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("ShowCountryFlagInAvatar", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("ShowPingStateInAvatar", CONFIG_TYPE_INT, "1"));
+@@ -259,7 +259,7 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
+ 	// docs/third_party_services.md).
+ 	configList.push_back(ConfigInfo("AllowChatTranslation", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("ShowChatTimestamp", CONFIG_TYPE_INT, "1")); // Timestamp [HH:mm:ss] in front of chat lines
+-	configList.push_back(ConfigInfo("DarkMode", CONFIG_TYPE_INT, "2")); // 0=light, 1=dark, 2=auto/system
++	configList.push_back(ConfigInfo("DarkMode", CONFIG_TYPE_INT, "1")); // PortMaster (Smok): dark, no system theme on handheld // 0=light, 1=dark, 2=auto/system
+ 	configList.push_back(ConfigInfo("AntiPeekMode", CONFIG_TYPE_INT, "0"));
+ 	/* Which engine controls the computer players. 4 is the default: the
+ 	 * EV based engine 4 (equity against all opponents, pot odds, position,
+@@ -303,14 +303,14 @@ ConfigFile::ConfigFile(char *argv0, bool readonly) : noWriteAccess(readonly)
+ 	// QML client: decorative render effects (drop shadow/glow/blur) can be
+ 	// switched off globally for weak/passively cooled systems or software rendering.
+ 	// 0 = effects on (default), 1 = reduced. See config/Theme.qml.
+-	configList.push_back(ConfigInfo("QmlReduceEffects", CONFIG_TYPE_INT, "0"));
++	configList.push_back(ConfigInfo("QmlReduceEffects", CONFIG_TYPE_INT, "1")); // PortMaster (Smok): Mali-G31/software rendering
+ 	configList.push_back(ConfigInfo("PlaySoundEffects", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("SoundVolume", CONFIG_TYPE_INT, "8"));
+ 	configList.push_back(ConfigInfo("PlayGameActions", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("PlayLobbyChatNotification", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("PlayNetworkGameNotification", CONFIG_TYPE_INT, "1"));
+ 	configList.push_back(ConfigInfo("PlayBlindRaiseNotification", CONFIG_TYPE_INT, "1"));
+-	configList.push_back(ConfigInfo("NumberOfPlayers", CONFIG_TYPE_INT, "10"));
++	configList.push_back(ConfigInfo("NumberOfPlayers", CONFIG_TYPE_INT, "6")); // PortMaster (Smok): readable seats at 640x480, changeable in local game settings
+ 	configList.push_back(ConfigInfo("StartCash", CONFIG_TYPE_INT, "5000"));
+ 	configList.push_back(ConfigInfo("FirstSmallBlind", CONFIG_TYPE_INT, "10"));
+ 	configList.push_back(ConfigInfo("RaiseBlindsAtHands", CONFIG_TYPE_INT, "1"));
+diff --git a/src/gui/qt6-qml/components/CustomSpinBox.qml b/src/gui/qt6-qml/components/CustomSpinBox.qml
+index 0507e7f..72ee5b7 100644
+--- a/src/gui/qt6-qml/components/CustomSpinBox.qml
++++ b/src/gui/qt6-qml/components/CustomSpinBox.qml
+@@ -8,6 +8,22 @@ import "../config" as Config
+ SpinBox {
+     id: control
+ 
++    // PortMaster (Smok): dpad up/down moves focus when the page defines
++    // KeyNavigation (local game config); left/right changes the value.
++    // Without KeyNavigation the default spin behaviour stays.
++    Keys.onDownPressed: function(event) {
++        if (control.KeyNavigation.down) {
++            control.KeyNavigation.down.forceActiveFocus(Qt.TabFocusReason)
++            event.accepted = true
++        }
++    }
++    Keys.onUpPressed: function(event) {
++        if (control.KeyNavigation.up) {
++            control.KeyNavigation.up.forceActiveFocus(Qt.TabFocusReason)
++            event.accepted = true
++        }
++    }
++
+     leftPadding:  22
+     rightPadding: 22
+     topPadding:   0
+diff --git a/src/gui/qt6-qml/components/SafeAreaInsets.qml b/src/gui/qt6-qml/components/SafeAreaInsets.qml
+index cc9ba36..3f7da44 100644
+--- a/src/gui/qt6-qml/components/SafeAreaInsets.qml
++++ b/src/gui/qt6-qml/components/SafeAreaInsets.qml
+@@ -22,8 +22,8 @@ Item {
+ 
+     // The element has to cover the area the insets should apply to –
+     // the Loader in pokerth.qml fills the window for that.
+-    readonly property real insetTop:    SafeArea.margins.top
+-    readonly property real insetBottom: SafeArea.margins.bottom
+-    readonly property real insetLeft:   SafeArea.margins.left
+-    readonly property real insetRight:  SafeArea.margins.right
++    readonly property real insetTop:    0 // PortMaster (Smok): Qt 6.8 has no SafeArea (6.9+), insets are 0 on handheld
++    readonly property real insetBottom: 0
++    readonly property real insetLeft:   0
++    readonly property real insetRight:  0
+ }
+diff --git a/src/gui/qt6-qml/config/Parameters.qml b/src/gui/qt6-qml/config/Parameters.qml
+index 14b1ab7..6c867ee 100644
+--- a/src/gui/qt6-qml/config/Parameters.qml
++++ b/src/gui/qt6-qml/config/Parameters.qml
+@@ -48,7 +48,7 @@ Settings {
+     // Ace's Help (components/GuideOverlay.qml): on/off, the first-launch offer
+     // already made, and the tips already seen ({"<context id>": ms} as JSON).
+     property bool guideOn: false
+-    property bool guideOffered: false
++    property bool guideOffered: true // PortMaster (Smok): no first-launch guide offer over the menu; enable in settings
+     property string guideSeen: "{}"
+ 
+     // From the networkTab ColumnLayout
+diff --git a/src/gui/qt6-qml/config/Responsive.qml b/src/gui/qt6-qml/config/Responsive.qml
+index 78cf97a..cb6a7bf 100644
+--- a/src/gui/qt6-qml/config/Responsive.qml
++++ b/src/gui/qt6-qml/config/Responsive.qml
+@@ -16,7 +16,7 @@ QtObject {
+     // distinguish, at the same window geometry (e.g. a wide aspect ratio),
+     // between the touch layout (compact action bar) and the desktop layout
+     // (large buttons, even on ultrawide/HiDPI).
+-    readonly property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
++    readonly property bool isMobile: true // PortMaster handheld (Smok): 640x480 panel, use phone layout; desktop minimumHeight 600 would overflow
+ 
+     // Orientation
+     readonly property bool portrait:  windowHeight > windowWidth
+diff --git a/src/gui/qt6-qml/pages/GamePage.qml b/src/gui/qt6-qml/pages/GamePage.qml
+index 8fe0de0..0779204 100644
+--- a/src/gui/qt6-qml/pages/GamePage.qml
++++ b/src/gui/qt6-qml/pages/GamePage.qml
+@@ -354,6 +354,17 @@ Rectangle {
+         onActivated: if (GameTable && GameTable.canShowCards) GameTable.showMyCards()
+         onActivatedAmbiguously: gamePage.ambiguousShortcut("F5")
+     }
++    // PortMaster (Smok): dpad adjusts the prepared bet/raise amount.
++    // Left/right = one step, up/down = five steps. R2 (F3) fires it.
++    function adjustRaise(steps) {
++        if (!actionBar || !actionBar.raiseAvailable) return
++        var step = actionBar.raiseStepFor(actionBar.raiseMaxAmount)
++        actionBar.raiseAmount = actionBar.clampRaiseAmount(actionBar.raiseAmount + steps * step)
++    }
++    Shortcut { sequence: "Left";  context: Qt.ApplicationShortcut; enabled: gamePage.visible && !gamePage.spectating; onActivated: gamePage.adjustRaise(-1) }
++    Shortcut { sequence: "Right"; context: Qt.ApplicationShortcut; enabled: gamePage.visible && !gamePage.spectating; onActivated: gamePage.adjustRaise(1) }
++    Shortcut { sequence: "Up";    context: Qt.ApplicationShortcut; enabled: gamePage.visible && !gamePage.spectating; onActivated: gamePage.adjustRaise(5) }
++    Shortcut { sequence: "Down";  context: Qt.ApplicationShortcut; enabled: gamePage.visible && !gamePage.spectating; onActivated: gamePage.adjustRaise(-5) }
+     Shortcut {
+         sequence: "F6"
+         context: Qt.ApplicationShortcut
+diff --git a/src/gui/qt6-qml/pages/LocalGamePage.qml b/src/gui/qt6-qml/pages/LocalGamePage.qml
+index 139c868..44aac02 100644
+--- a/src/gui/qt6-qml/pages/LocalGamePage.qml
++++ b/src/gui/qt6-qml/pages/LocalGamePage.qml
+@@ -2,6 +2,7 @@ import QtQuick
+ import QtQuick.Controls
+ import QtQuick.Controls.Universal
+ import QtQuick.Layouts
++import QtQuick.Window // PortMaster (Smok): Window.activeFocusItem
+ 
+ import "../config" as Config
+ import "../components"
+@@ -16,6 +17,17 @@ Rectangle {
+     // Default button of the page: Enter starts the game, no matter which field
+     // has the focus. A focused button consumes Return itself and keeps
+     // precedence (Enter on "cancel" therefore cancels).
++    // PortMaster (Smok): dpad up/down moves focus; scroll follows focus
++    function ensureFocusVisible() {
++        var it = Window.activeFocusItem
++        if (!it || it === localGamePagePage) return
++        var pos = it.mapToItem(scrollContent, 0, 0)
++        if (pos.y < scroller.contentY)
++            scroller.contentY = Math.max(0, pos.y - 8)
++        else if (pos.y + it.height > scroller.contentY + scroller.height)
++            scroller.contentY = Math.min(scroller.contentHeight - scroller.height,
++                                          pos.y + it.height - scroller.height + 8)
++    }
+     Keys.onReturnPressed: startGameButton.clicked()
+     Keys.onEnterPressed: startGameButton.clicked()
+ 
+@@ -125,6 +137,9 @@ Rectangle {
+                 }
+                 CustomSpinBox {
+                     id: numPlayers
++                    KeyNavigation.down: startCash
++                    KeyNavigation.up: startGameButton
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                     from: 2
+                     to: 10
+                     value: SettingsManager ? SettingsManager.readConfigInt("NumberOfPlayers") : 10
+@@ -142,6 +157,9 @@ Rectangle {
+                 }
+                 CustomSpinBox {
+                     id: startCash
++                    KeyNavigation.down: useSavedBlinds
++                    KeyNavigation.up: numPlayers
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                     from: 1000
+                     to: 1000000
+                     stepSize: 50
+@@ -166,6 +184,11 @@ Rectangle {
+ 
+                         RadioButton {
+                             id: useSavedBlinds
++                    Keys.onDownPressed: function(event) { if (useSavedBlinds.KeyNavigation.down) { useSavedBlinds.KeyNavigation.down.forceActiveFocus(Qt.TabFocusReason); event.accepted = true } }
++                    Keys.onUpPressed: function(event) { if (useSavedBlinds.KeyNavigation.up) { useSavedBlinds.KeyNavigation.up.forceActiveFocus(Qt.TabFocusReason); event.accepted = true } }
++                    KeyNavigation.down: changeBlinds
++                    KeyNavigation.up: startCash
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                             text: qsTr("Use saved blinds settings")
+                             ButtonGroup.group: blindsChoiceGroup
+                             checked: true
+@@ -184,6 +207,11 @@ Rectangle {
+ 
+                         RadioButton {
+                             id: changeBlinds
++                    Keys.onDownPressed: function(event) { if (changeBlinds.KeyNavigation.down) { changeBlinds.KeyNavigation.down.forceActiveFocus(Qt.TabFocusReason); event.accepted = true } }
++                    Keys.onUpPressed: function(event) { if (changeBlinds.KeyNavigation.up) { changeBlinds.KeyNavigation.up.forceActiveFocus(Qt.TabFocusReason); event.accepted = true } }
++                    KeyNavigation.down: gameSpeed
++                    KeyNavigation.up: useSavedBlinds
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                             text: qsTr("Change blinds settings …")
+                             ButtonGroup.group: blindsChoiceGroup
+                         }
+@@ -319,6 +347,9 @@ Rectangle {
+                 }
+                 CustomSpinBox {
+                     id: gameSpeed
++                    KeyNavigation.down: cancelButton
++                    KeyNavigation.up: changeBlinds
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                     from: 1
+                     to: 11
+                     value: SettingsManager ? SettingsManager.readConfigInt("GameSpeed") : 4
+@@ -336,6 +367,10 @@ Rectangle {
+             spacing: Config.Theme.spacing
+ 
+             CustomButton {
++                id: cancelButton
++                    KeyNavigation.down: startGameButton
++                    KeyNavigation.up: gameSpeed
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                 text: qsTr("Cancel")
+                 Layout.fillWidth: true
+                 onClicked: mainStackView.pop()
+@@ -343,6 +378,9 @@ Rectangle {
+ 
+             CustomButton {
+                 id: startGameButton
++                    KeyNavigation.down: numPlayers
++                    KeyNavigation.up: cancelButton
++                    onActiveFocusChanged: if (activeFocus) Qt.callLater(localGamePagePage.ensureFocusVisible)
+                 text: qsTr("Start game")
+                 Layout.fillWidth: true
+                 onClicked: {
+diff --git a/src/gui/qt6-qml/pages/StartPage.qml b/src/gui/qt6-qml/pages/StartPage.qml
+index e31d750..099b9b2 100644
+--- a/src/gui/qt6-qml/pages/StartPage.qml
++++ b/src/gui/qt6-qml/pages/StartPage.qml
+@@ -2,6 +2,7 @@ import QtQuick
+ import QtQuick.Controls
+ import QtQuick.Controls.Universal
+ import QtQuick.Layouts
++import QtQuick.Window // PortMaster (Smok): Window.activeFocusItem
+ 
+ import "../config" as Config
+ import "../components"
+@@ -18,7 +19,8 @@ Rectangle {
+     // Initial focus on the main action – as when opening a dialog. Qt.callLater,
+     // because the focus would otherwise fizzle out during the stack animation.
+     // Without a focus reason there is no focus frame; it appears on the first Tab.
+-    StackView.onActivated: Qt.callLater(internetGameButton.forceActiveFocus)
++    StackView.onActivated: Qt.callLater(localGameButton.forceActiveFocus) // PortMaster (Smok): local bots first
++    // PortMaster (Smok): dpad up/down moves focus between menu buttons
+ 
+     // Ace's Help (GuideOverlay): the controls a tip outlines.
+     function guideTarget(key) {
+@@ -164,6 +166,8 @@ Rectangle {
+ 
+                         CustomButton {
+                             id: internetGameButton
++                            KeyNavigation.down: localGameButton
++                            KeyNavigation.up: logsButton
+                             text: qsTr("Internet Game")
+                             Layout.fillWidth: true
+                             Layout.preferredWidth: 100
+@@ -172,6 +176,9 @@ Rectangle {
+                         }
+ 
+                         CustomButton {
++                            id: localGameButton
++                            KeyNavigation.down: createNetworkButton
++                            KeyNavigation.up: internetGameButton
+                             text: qsTr("Start Local Game")
+                             Layout.fillWidth: true
+                             Layout.preferredWidth: 100
+@@ -180,6 +187,9 @@ Rectangle {
+                         }
+ 
+                         CustomButton {
++                            id: createNetworkButton
++                            KeyNavigation.down: joinNetworkButton
++                            KeyNavigation.up: localGameButton
+                             text: qsTr("Create Network Game")
+                             Layout.fillWidth: true
+                             Layout.preferredWidth: 100
+@@ -188,6 +198,9 @@ Rectangle {
+                         }
+ 
+                         CustomButton {
++                            id: joinNetworkButton
++                            KeyNavigation.down: communityButton
++                            KeyNavigation.up: createNetworkButton
+                             text: qsTr("Join Network Game")
+                             Layout.fillWidth: true
+                             Layout.preferredWidth: 100
+@@ -196,6 +209,9 @@ Rectangle {
+                         }
+ 
+                         CustomButton {
++                            id: communityButton
++                            KeyNavigation.down: logsButton
++                            KeyNavigation.up: joinNetworkButton
+                             text: qsTr("Community / Ranking")
+                             Layout.fillWidth: true
+                             Layout.preferredWidth: 100
+@@ -209,6 +225,9 @@ Rectangle {
+                         }
+ 
+                         CustomButton {
++                            id: logsButton
++                            KeyNavigation.down: internetGameButton
++                            KeyNavigation.up: communityButton
+                             text: qsTr("Logs")
+                             Layout.fillWidth: true
+                             Layout.preferredWidth: 100
+diff --git a/src/gui/qt6-qml/pokerth.qml b/src/gui/qt6-qml/pokerth.qml
+index 45c8422..0ec0542 100644
+--- a/src/gui/qt6-qml/pokerth.qml
++++ b/src/gui/qt6-qml/pokerth.qml
+@@ -185,8 +185,8 @@ ApplicationWindow {
+     // The start resolution = the default size of the Qt widgets client at the game table
+     // (gametable.ui: 1024×621). When the component is built, the size is
+     // additionally clamped to the available screen.
+-    width: 1024
+-    height: 621
++    width: 640 // PortMaster (Smok): RG40XX H panel
++    height: 480
+     // The initial portrait width as a lower bound – the window must not become
+     // narrower than the standard portrait mode, so that the layout
+     // (slot columns, the self box, the action buttons) always fits into the picture completely.
+@@ -202,6 +202,7 @@ ApplicationWindow {
+     minimumHeight: Config.Responsive.isMobile ? 0 : 600
+     // TRY to center the window, doesn't work on my Ubuntu but should work on other platforms.
+     visible: true
++    visibility: Window.FullScreen // PortMaster (Smok)
+     title: qsTr("PokerTH - v2.1.12")
+ 
+     // Android hardware back button: intercept close and navigate back instead

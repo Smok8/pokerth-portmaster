@@ -1,0 +1,51 @@
+# PokerTH QML para gptokeyb (porter: Smok) — POC v1.8
+# El cliente QML no tiene mando nativo: se maneja con la operacion de
+# teclado de PokerTH 2.1.9+ (foco visible, Tab/Shift+Tab, Enter confirma,
+# Esc atras, F1-F5 acciones en la mesa). Este mapa traduce el mando a
+# esas teclas.
+#
+# gptokeyb nombra por POSICION, no por rotulo: a=sur (rotulo B),
+# b=este (rotulo A), x=oeste (rotulo Y), y=norte (rotulo X).
+# Por eso va cruzado, para que el ROTULO mande:
+#   rotulo A (b) = Enter  -> confirma
+#   rotulo B (a) = Esc    -> atras / cerrar
+#   rotulo X (y) = F2     -> pasar / igualar (Call/Check)
+#   rotulo Y (x) = F1     -> retirarse (Fold)
+#   R2 = F3 apostar/subir (cantidad preparada), L2 = F4 all-in
+#   Cruceta izq/der en la mesa = cantidad de apuesta -/+ (arriba/abajo x5)
+#   Cruceta arriba/abajo en menus/config = foco anterior/siguiente
+#   (parche QML v1.8; el scroll de configuracion sigue al foco)
+#   R1 = Tab (foco siguiente), L1 = Shift+Tab (foco anterior)
+#   Cruceta y stick izquierdo = flechas (listas, sliders, apuesta)
+#   Stick derecho = cursor de raton (respaldo), R3 = clic izquierdo
+#   Select = Alt+S (ajustes), Start = Esc (atras)
+#   Salir del port: Select+Start (atajo PortMaster/gptokeyb)
+back = s
+back = add_alt
+start = esc
+a = esc
+b = enter
+x = f1
+y = f2
+l1 = tab
+l1 = add_shift
+r1 = tab
+l2 = f4
+r2 = f3
+l3 = mouse_right
+r3 = mouse_left
+up = up
+down = down
+left = left
+right = right
+left_analog_up = up
+left_analog_down = down
+left_analog_left = left
+left_analog_right = right
+right_analog_up = mouse_movement_up
+right_analog_down = mouse_movement_down
+right_analog_left = mouse_movement_left
+right_analog_right = mouse_movement_right
+deadzone_triggers = 3000
+mouse_scale = 4096
+mouse_delay = 10
