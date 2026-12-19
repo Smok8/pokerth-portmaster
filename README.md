@@ -1,6 +1,6 @@
 # 🃏 PokerTH para PortMaster
 
-![Portada de PokerTH](screenshots/cover.png)
+![Mesa QML de PokerTH](https://raw.githubusercontent.com/pokerth/pokerth/0155543593f38ee9f9a1bf48cd28787f688219b0/data/gfx/qml/table/default/preview.png)
 
 El clásico **Texas Hold'em libre** contra bots, en español, sin dinero
 real ni anuncios, en tu consola PortMaster. Port de **Smok** del cliente
@@ -9,11 +9,11 @@ QML moderno de [PokerTH](https://www.pokerth.net) **2.1.12**
 con Qt 6.8 empaquetado y la operación completa de teclado del cliente
 traducida al mando con foco visible.
 
-![Mesa de PokerTH a 640×480](screenshots/mesa.png)
-
-📸 Capturas reales del port a 640×480 (menú, configuración y mesa):
-[screenshots/](screenshots/). La mesa de arriba es de la regresión en
-servidor ARM; el aspecto en consola es el mismo layout.
+📸 Imagen de mesa del cliente QML enlazada del
+[repo oficial de PokerTH](https://github.com/pokerth/pokerth)
+(preview del tema de mesa por defecto, AGPL-3.0). Las capturas
+reales del port a 640×480 van dentro del zip de la release
+(`cover.png` y `screenshot.png` en la raíz del paquete).
 
 ## ✅ Estado
 
