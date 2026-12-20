@@ -1,5 +1,11 @@
 # 🃏 PokerTH para PortMaster
 
+📸 **Capturas del port (640×480):**
+
+![Mesa](screenshots/mesa.png)
+![Menú](screenshots/menu.png)
+![Configuración](screenshots/configuracion.png)
+
 ![Mesa QML de PokerTH](https://raw.githubusercontent.com/pokerth/pokerth/0155543593f38ee9f9a1bf48cd28787f688219b0/data/gfx/qml/table/default/preview.png)
 
 El clásico **Texas Hold'em libre** contra bots, en español, sin dinero
